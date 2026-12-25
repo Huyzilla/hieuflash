@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Bio &amp; Donate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --zalo: #0068ff;
+      --zalo-dark: #0054d1;
+      --accent: #2563eb;
+      --accent-soft: #eff6ff;
+      --success: #16a34a;
+      --radius: 20px;
+      --shadow: 0 10px 30px -10px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 0%, #dbeafe 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, #fce7f3 0%, transparent 40%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 40px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* TikTok in-app browser hint */
+    .inapp-banner {
+      display: none;
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      color: #92400e;
+      font-size: 12.5px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      line-height: 1.45;
+    }
+    .inapp-banner.show {
+      display: block;
+    }
+
+    /* Profile Header */
+    .profile {
+      text-align: center;
+      padding: 12px 8px 4px;
+    }
+    .avatar-wrap {
+      width: 88px;
+      height: 88px;
+      margin: 0 auto 12px;
+      border-radius: 50%;
+      padding: 3px;
+      background: linear-gradient(135deg, #0068ff, #ec4899);
+      box-shadow: 0 8px 20px rgba(0, 104, 255, 0.18);
+    }
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 30px;
+      font-weight: 800;
+      color: #0068ff;
+      overflow: hidden;
+    }
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .profile h1 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .profile p {
+      margin: 6px 0 0;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Card base */
+    .card {
+      background: var(--surface);
+      border: 1px solid rgba(226, 232, 240, 0.9);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    /* Zalo CTA Card */
+    .zalo-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      background: linear-gradient(135deg, var(--zalo) 0%, #2584ff 100%);
+      border: none;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 24px -8px rgba(0, 104, 255, 0.45);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .zalo-card:active {
+      transform: scale(0.985);
+    }
+    .zalo-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.03em;
+    }
+    .zalo-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .zalo-title {
+      font-size: 16px;
+      font-weight: 700;
+      display: block;
+    }
+    .zalo-sub {
+      font-size: 13px;
+      opacity: 0.9;
+      display: block;
+      margin-top: 2px;
+    }
+    .zalo-arrow {
+      font-size: 18px;
+      font-weight: 700;
+      opacity: 0.95;
+      flex-shrink: 0;
+    }
+
+    /* Section Header */
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    /* Quick amount chips */
+    .amounts {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .amount-btn {
+      appearance: none;
+      border: 1.5px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .amount-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    /* QR Box */
+    .qr-box {
+      background: #ffffff;
+      border: 1.5px dashed #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .qr-img-wrap {
+      width: 230px;
+      max-width: 100%;
+      aspect-ratio: 1 / 1;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #f8fafc;
+    }
+    .qr-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+    .qr-caption {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Bank details */
+    .bank-details {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin-bottom: 14px;
+    }
+    .detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13.5px;
+    }
+    .detail-label {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .detail-val {
+      font-weight: 700;
+      text-align: right;
+      word-break: break-word;
+    }
+    .detail-val.mono {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      font-size: 15px;
+      color: var(--accent);
+    }
+
+    /* Action buttons */
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .btn {
+      appearance: none;
+      border: none;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 12px 12px;
+      border-radius: 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: var(--text);
+      color: #ffffff;
+    }
+    .btn-secondary {
+      background: var(--surface-soft);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+    }
+
+    /* Deeplink Banking Apps */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 4px 0 12px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .bank-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .bank-app {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 6px;
+      border-radius: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      transition: transform 0.12s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .bank-app:active {
+      transform: scale(0.96);
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .bank-dot {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      letter-spacing: -0.02em;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.1);
+      flex-shrink: 0;
+    }
+    .bank-dot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .more-toggle {
+      width: 100%;
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 6px;
+      cursor: pointer;
+    }
+    .bank-app.extra {
+      display: none;
+    }
+    .bank-grid.expanded .bank-app.extra {
+      display: flex;
+    }
+
+    .tip {
+      margin: 12px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 4px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.25);
+      z-index: 100;
+      white-space: nowrap;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <!-- Banner tự hiện khi mở trong app TikTok -->
+    <div id="inappBanner" class="inapp-banner">
+      💡 Nếu bấm mở app ngân hàng trong TikTok không được, bạn bấm <strong>⋯</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt</strong>, hoặc dùng nút <strong>Copy STK / Lưu mã QR</strong> bên dưới nhé!
+    </div>
+
+    <!-- Thông tin cá nhân -->
+    <header class="profile">
+      <div class="avatar-wrap">
+        <div id="avatarBox" class="avatar"></div>
+      </div>
+      <h1 id="displayName"></h1>
+      <p id="bioText"></p>
+    </header>
+
+    <!-- Nút vào nhóm Zalo -->
+    <a id="zaloLink" class="zalo-card" href="#" target="_blank" rel="noopener noreferrer">
+      <div class="zalo-icon">Zalo</div>
+      <div class="zalo-info">
+        <span id="zaloTitle" class="zalo-title"></span>
+        <span id="zaloSub" class="zalo-sub"></span>
+      </div>
+      <span class="zalo-arrow">→</span>
+    </a>
+
+    <!-- Khu vực Donate / Chuyển khoản -->
+    <section class="card">
+      <div class="card-head">
+        <h2 class="card-title">☕ Ủng hộ / Donate</h2>
+        <span class="badge">VietQR 24/7</span>
+      </div>
+
+      <!-- Chọn nhanh số tiền -->
+      <div class="amounts" id="amountChips"></div>
+
+      <!-- Mã QR -->
+      <div class="qr-box">
+        <div class="qr-img-wrap">
+          <img id="qrImage" alt="Mã QR chuyển khoản" loading="eager" />
+        </div>
+        <div class="qr-caption">Quét mã bằng app ngân hàng hoặc ví điện tử bất kỳ</div>
+      </div>
+
+      <!-- Chi tiết tài khoản -->
+      <div class="bank-details">
+        <div class="detail-row">
+          <span class="detail-label">Ngân hàng</span>
+          <span id="bankName" class="detail-val"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Số tài khoản</span>
+          <span id="accountNo" class="detail-val mono"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Chủ tài khoản</span>
+          <span id="accountName" class="detail-val"></span>
+        </div>
+        <div class="detail-row">
+          <span class="detail-label">Nội dung CK</span>
+          <span id="transferNote" class="detail-val"></span>
+        </div>
+      </div>
+
+      <!-- Nút thao tác nhanh -->
+      <div class="actions">
+        <button id="copyStkBtn" class="btn btn-primary" type="button">📋 Copy STK</button>
+        <button id="downloadQrBtn" class="btn btn-secondary" type="button">⬇️ Lưu ảnh QR</button>
+      </div>
+
+      <!-- Mở thẳng app ngân hàng -->
+      <div class="divider">Mở nhanh app ngân hàng</div>
+      <div id="bankGrid" class="bank-grid"></div>
+      <button id="moreBanksBtn" class="more-toggle" type="button">Xem thêm ngân hàng ▾</button>
+
+      <p class="tip">
+        Chọn đúng ngân hàng bạn đang dùng để điền sẵn thông tin chuyển khoản.
+      </p>
+    </section>
+
+    <footer id="footerText"></footer>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =====================================================================
+    //  CHỈ CẦN SỬA THÔNG TIN CỦA BẠN Ở ĐÂY LÀ XONG!
+    // =====================================================================
+    const CONFIG = {
+      // 1. Thông tin hiển thị
+      name: "Hiếu Tốc Độ",
+      bio: "hieuflash",
+      avatarUrl: "./avt.png",
+      footer: "Cảm ơn tấm lòng của bạn rất nhiều! 🙏",
+
+      // 2. Nhóm Zalo
+      zaloGroupName: "Tham gia nhóm Zalo giao lưu",
+      zaloGroupSub: "Bấm vào đây để vào nhóm ngay",
+      zaloGroupUrl: "https://zalo.me/g/hrcfrvne78l6wxbplg2u",
+
+      // 3. Thông tin ngân hàng nhận Donate
+      // Mã ngân hàng chuẩn VietQR: MB, VCB, TCB, BIDV, ICB (VietinBank), ACB, VPB, TPB, VIB, STB, OCB, MSB, SHB, CAKE...
+      bankId: "MB",
+      bankFullName: "MB Bank (Quân Đội)",
+      accountNumber: "2040092665035",
+      accountName: "NGUYEN DUC HIEU",
+      transferNote: "Donate ung ho kenh",
+
+      // Nếu muốn dùng luôn ảnh QR gốc thay vì VietQR tự động theo mức tiền, đổi thành "./image.png":
+      customQrImage: "",
+      fallbackQrImage: "./image.png",
+
+      // Các mức tiền gợi ý (0 = Tùy ý)
+      suggestedAmounts: [
+        { label: "Tùy ý", value: 0 },
+        { label: "20K", value: 20000 },
+        { label: "50K", value: 50000 },
+        { label: "100K", value: 100000 }
+      ]
+    };
+
+    // Danh sách app ngân hàng hỗ trợ VietQR Deeplink (kèm logo app chính thức từ VietQR)
+    const BANK_APPS = [
+      { id: "mb",   name: "MB Bank",     short: "MB",   color: "#141ed2", logo: "https://cdn.vietqr.io/bank-app-icon/mb-android.webp" },
+      { id: "vcb",  name: "Vietcombank", short: "VCB",  color: "#00703c", logo: "https://cdn.vietqr.io/bank-app-icon/vcb-android.webp" },
+      { id: "tcb",  name: "Techcombank", short: "TCB",  color: "#e60012", logo: "https://cdn.vietqr.io/bank-app-icon/tcb-android.webp" },
+      { id: "bidv", name: "BIDV",        short: "BIDV", color: "#00529b", logo: "https://cdn.vietqr.io/bank-app-icon/bidv-android.webp" },
+      { id: "icb",  name: "VietinBank",  short: "CTG",  color: "#0066b3", logo: "https://cdn.vietqr.io/bank-app-icon/icb-android.webp" },
+      { id: "acb",  name: "ACB",         short: "ACB",  color: "#0056a6", logo: "https://cdn.vietqr.io/bank-app-icon/acb-android.webp" },
+      // Ẩn bớt, bấm "Xem thêm" sẽ hiện
+      { id: "vpb",  name: "VPBank",      short: "VPB",  color: "#008444", logo: "https://cdn.vietqr.io/bank-app-icon/vpb-android.webp", extra: true },
+      { id: "tpb",  name: "TPBank",      short: "TPB",  color: "#6b21a8", logo: "https://cdn.vietqr.io/bank-app-icon/tpb-android.webp", extra: true },
+      { id: "vba",  name: "Agribank",    short: "AGR",  color: "#ae1c3f", logo: "https://cdn.vietqr.io/bank-app-icon/vba-android.webp", extra: true },
+      { id: "ocb",  name: "OCB",         short: "OCB",  color: "#008c45", logo: "https://cdn.vietqr.io/bank-app-icon/ocb-android.webp", extra: true },
+      { id: "shb",  name: "SHB",         short: "SHB",  color: "#f26522", logo: "https://cdn.vietqr.io/bank-app-icon/shb-android.webp", extra: true },
+      { id: "cake", name: "CAKE",        short: "CAKE", color: "#ec4899", logo: "https://cdn.vietqr.io/bank-app-icon/cake-android.webp", extra: true }
+    ];
+
+    // =====================================================================
+    //  PHẦN LOGIC (KHÔNG CẦN SỬA)
+    // =====================================================================
+    let selectedAmount = 0;
+
+    function buildQrUrl(amount) {
+      if (CONFIG.customQrImage) return CONFIG.customQrImage;
+      const base = `https://img.vietqr.io/image/${encodeURIComponent(CONFIG.bankId)}-${encodeURIComponent(CONFIG.accountNumber)}-compact2.png`;
+      const params = new URLSearchParams();
+      if (amount > 0) params.set("amount", String(amount));
+      if (CONFIG.transferNote) params.set("addInfo", CONFIG.transferNote);
+      if (CONFIG.accountName) params.set("accountName", CONFIG.accountName);
+      return `${base}?${params.toString()}`;
+    }
+
+    function buildDeeplink(appId, amount) {
+      const params = new URLSearchParams();
+      params.set("app", appId);
+      params.set("ba", `${CONFIG.accountNumber}@${CONFIG.bankId.toLowerCase()}`);
+      if (amount > 0) params.set("am", String(amount));
+      if (CONFIG.transferNote) params.set("tn", CONFIG.transferNote);
+      return `https://dl.vietqr.io/pay?${params.toString()}`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    async function copyText(text, successMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMsg);
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast(successMsg);
+      }
+    }
+
+    function renderAmountChips() {
+      const wrap = document.getElementById("amountChips");
+      wrap.innerHTML = "";
+      CONFIG.suggestedAmounts.forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "amount-btn" + (item.value === selectedAmount ? " active" : "");
+        btn.textContent = item.label;
+        btn.addEventListener("click", () => {
+          selectedAmount = item.value;
+          renderAmountChips();
+          updatePaymentTargets();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderBankApps() {
+      const grid = document.getElementById("bankGrid");
+      grid.innerHTML = "";
+      BANK_APPS.forEach((bank) => {
+        const a = document.createElement("a");
+        a.className = "bank-app" + (bank.extra ? " extra" : "");
+        a.href = buildDeeplink(bank.id, selectedAmount);
+        a.dataset.appId = bank.id;
+        a.innerHTML = `
+          <span class="bank-dot" style="background:${bank.color}">
+            <img src="${bank.logo}" alt="${bank.name}" loading="lazy" onerror="this.remove(); this.parentElement.textContent='${bank.short}'" />
+          </span>
+          <span>${bank.name}</span>
+        `;
+        grid.appendChild(a);
+      });
+    }
+
+    function updatePaymentTargets() {
+      const qrImg = document.getElementById("qrImage");
+      qrImg.src = buildQrUrl(selectedAmount);
+
+      document.querySelectorAll(".bank-app").forEach((a) => {
+        a.href = buildDeeplink(a.dataset.appId, selectedAmount);
+      });
+    }
+
+    function init() {
+      // Nhận diện trình duyệt trong app TikTok
+      const ua = navigator.userAgent || "";
+      if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) {
+        document.getElementById("inappBanner").classList.add("show");
+      }
+
+      // Tiêu đề & profile
+      document.title = `${CONFIG.name} • Bio & Donate`;
+      document.getElementById("displayName").textContent = CONFIG.name;
+      document.getElementById("bioText").textContent = CONFIG.bio;
+      document.getElementById("footerText").textContent = CONFIG.footer;
+
+      const avatarBox = document.getElementById("avatarBox");
+      if (CONFIG.avatarUrl) {
+        const img = document.createElement("img");
+        img.src = CONFIG.avatarUrl;
+        img.alt = CONFIG.name;
+        avatarBox.appendChild(img);
+      } else {
+        avatarBox.textContent = (CONFIG.name || "D").trim().charAt(0).toUpperCase();
+      }
+
+      // Zalo
+      document.getElementById("zaloLink").href = CONFIG.zaloGroupUrl;
+      document.getElementById("zaloTitle").textContent = CONFIG.zaloGroupName;
+      document.getElementById("zaloSub").textContent = CONFIG.zaloGroupSub;
+
+      // Ngân hàng
+      document.getElementById("bankName").textContent = CONFIG.bankFullName;
+      document.getElementById("accountNo").textContent = CONFIG.accountNumber;
+      document.getElementById("accountName").textContent = CONFIG.accountName;
+      document.getElementById("transferNote").textContent = CONFIG.transferNote;
+
+      renderAmountChips();
+      renderBankApps();
+
+      const qrImg = document.getElementById("qrImage");
+      qrImg.onerror = () => {
+        if (CONFIG.fallbackQrImage && !qrImg.dataset.fallbackApplied) {
+          qrImg.dataset.fallbackApplied = "1";
+          qrImg.src = CONFIG.fallbackQrImage;
+        }
+      };
+
+      updatePaymentTargets();
+
+      // Copy STK
+      document.getElementById("copyStkBtn").addEventListener("click", () => {
+        copyText(CONFIG.accountNumber, `Đã copy STK: ${CONFIG.accountNumber}`);
+      });
+
+      // Tải ảnh QR
+      document.getElementById("downloadQrBtn").addEventListener("click", async () => {
+        const url = buildQrUrl(selectedAmount);
+        try {
+          const res = await fetch(url);
+          const blob = await res.blob();
+          const blobUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = blobUrl;
+          a.download = `QR-${CONFIG.bankId}-${CONFIG.accountNumber}.png`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+          showToast("Đã tải mã QR về máy!");
+        } catch {
+          window.open(url, "_blank", "noopener");
+          showToast("Giữ vào ảnh QR để lưu về máy nhé!");
+        }
+      });
+
+      // Xem thêm ngân hàng
+      const moreBtn = document.getElementById("moreBanksBtn");
+      const grid = document.getElementById("bankGrid");
+      moreBtn.addEventListener("click", () => {
+        const expanded = grid.classList.toggle("expanded");
+        moreBtn.textContent = expanded ? "Thu gọn ▴" : "Xem thêm ngân hàng ▾";
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
