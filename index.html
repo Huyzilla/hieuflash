@@ -234,7 +234,7 @@
       margin-bottom: 14px;
     }
     .qr-img-wrap {
-      width: 230px;
+      width: 260px;
       max-width: 100%;
       aspect-ratio: 1 / 1;
       margin: 0 auto;
@@ -242,20 +242,22 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      border-radius: 12px;
+      border-radius: 14px;
       overflow: hidden;
-      background: #f8fafc;
+      background: #fdf2f8;
+      box-shadow: 0 4px 14px rgba(174, 32, 112, 0.1);
     }
     .qr-img-wrap img {
       width: 100%;
       height: 100%;
-      object-fit: contain;
+      object-fit: cover;
       display: block;
     }
     .qr-caption {
-      margin-top: 8px;
+      margin-top: 10px;
       font-size: 12px;
       color: var(--text-muted);
+      line-height: 1.45;
     }
 
     /* Bank details */
@@ -485,28 +487,28 @@
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">☕ Ủng hộ / Donate</h2>
-        <span class="badge">VietQR 24/7</span>
+        <span class="badge">MoMo · VietQR 24/7</span>
       </div>
-
-      <!-- Chọn nhanh số tiền -->
-      <div class="amounts" id="amountChips"></div>
 
       <!-- Mã QR -->
       <div class="qr-box">
         <div class="qr-img-wrap">
-          <img id="qrImage" alt="Mã QR chuyển khoản" loading="eager" />
+          <img id="qrImage" alt="Mã QR MoMo chuyển khoản" loading="eager" />
         </div>
-        <div class="qr-caption">Quét mã bằng app ngân hàng hoặc ví điện tử bất kỳ</div>
+        <div class="qr-caption">
+          Quét bằng <strong>MoMo</strong> hoặc <strong>app ngân hàng bất kỳ</strong><br />
+          (Nhấn giữ ảnh QR để lưu nhanh về máy)
+        </div>
       </div>
 
       <!-- Chi tiết tài khoản -->
       <div class="bank-details">
         <div class="detail-row">
-          <span class="detail-label">Ngân hàng</span>
+          <span class="detail-label">Ngân hàng / Ví</span>
           <span id="bankName" class="detail-val"></span>
         </div>
         <div class="detail-row">
-          <span class="detail-label">Số tài khoản</span>
+          <span class="detail-label">Số tài khoản (SĐT)</span>
           <span id="accountNo" class="detail-val mono"></span>
         </div>
         <div class="detail-row">
@@ -531,7 +533,7 @@
       <button id="moreBanksBtn" class="more-toggle" type="button">Xem thêm ngân hàng ▾</button>
 
       <p class="tip">
-        Chọn đúng ngân hàng bạn đang dùng để điền sẵn thông tin chuyển khoản.
+        Bấm chọn ngân hàng sẽ <strong>tự động copy sẵn STK</strong> để bạn dán nhanh khi mở app.
       </p>
     </section>
 
@@ -556,64 +558,45 @@
       zaloGroupSub: "Bấm vào đây để vào nhóm ngay",
       zaloGroupUrl: "https://zalo.me/g/hrcfrvne78l6wxbplg2u",
 
-      // 3. Thông tin ngân hàng nhận Donate
-      // Mã ngân hàng chuẩn VietQR: MB, VCB, TCB, BIDV, ICB (VietinBank), ACB, VPB, TPB, VIB, STB, OCB, MSB, SHB, CAKE...
-      bankId: "MB",
-      bankFullName: "MB Bank (Quân Đội)",
-      accountNumber: "2040092665035",
+      // 3. Thông tin nhận Donate (MoMo VietQR - nhận từ cả MoMo và mọi ngân hàng)
+      bankId: "MOMO",
+      bankFullName: "MoMo (Nhận từ mọi ngân hàng)",
+      accountNumber: "0377512378",
       accountName: "NGUYEN DUC HIEU",
-      transferNote: "Donate ung ho kenh",
+      transferNote: "Donate ung ho Hieu Toc Do",
 
-      // Nếu muốn dùng luôn ảnh QR gốc thay vì VietQR tự động theo mức tiền, đổi thành "./image.png":
-      customQrImage: "",
-      fallbackQrImage: "./image.png",
-
-      // Các mức tiền gợi ý (0 = Tùy ý)
-      suggestedAmounts: [
-        { label: "Tùy ý", value: 0 },
-        { label: "20K", value: 20000 },
-        { label: "50K", value: 50000 },
-        { label: "100K", value: 100000 }
-      ]
+      // Ảnh QR MoMo trực tiếp (cùng domain nên tải về điện thoại không bị lỗi CORS)
+      qrImage: "./momo.jpg",
+      qrDownloadName: "QR-MoMo-HieuTocDo.jpg"
     };
 
-    // Danh sách app ngân hàng hỗ trợ VietQR Deeplink (kèm logo app chính thức từ VietQR)
+    // Danh sách app ngân hàng hỗ trợ mở nhanh (tự copy sẵn STK trước khi mở)
     const BANK_APPS = [
+      { id: "momo", name: "MoMo",        short: "MoMo", color: "#ae2070", logo: "" },
       { id: "mb",   name: "MB Bank",     short: "MB",   color: "#141ed2", logo: "https://cdn.vietqr.io/bank-app-icon/mb-android.webp" },
       { id: "vcb",  name: "Vietcombank", short: "VCB",  color: "#00703c", logo: "https://cdn.vietqr.io/bank-app-icon/vcb-android.webp" },
       { id: "tcb",  name: "Techcombank", short: "TCB",  color: "#e60012", logo: "https://cdn.vietqr.io/bank-app-icon/tcb-android.webp" },
       { id: "bidv", name: "BIDV",        short: "BIDV", color: "#00529b", logo: "https://cdn.vietqr.io/bank-app-icon/bidv-android.webp" },
       { id: "icb",  name: "VietinBank",  short: "CTG",  color: "#0066b3", logo: "https://cdn.vietqr.io/bank-app-icon/icb-android.webp" },
-      { id: "acb",  name: "ACB",         short: "ACB",  color: "#0056a6", logo: "https://cdn.vietqr.io/bank-app-icon/acb-android.webp" },
       // Ẩn bớt, bấm "Xem thêm" sẽ hiện
+      { id: "acb",  name: "ACB",         short: "ACB",  color: "#0056a6", logo: "https://cdn.vietqr.io/bank-app-icon/acb-android.webp", extra: true },
       { id: "vpb",  name: "VPBank",      short: "VPB",  color: "#008444", logo: "https://cdn.vietqr.io/bank-app-icon/vpb-android.webp", extra: true },
       { id: "tpb",  name: "TPBank",      short: "TPB",  color: "#6b21a8", logo: "https://cdn.vietqr.io/bank-app-icon/tpb-android.webp", extra: true },
       { id: "vba",  name: "Agribank",    short: "AGR",  color: "#ae1c3f", logo: "https://cdn.vietqr.io/bank-app-icon/vba-android.webp", extra: true },
       { id: "ocb",  name: "OCB",         short: "OCB",  color: "#008c45", logo: "https://cdn.vietqr.io/bank-app-icon/ocb-android.webp", extra: true },
-      { id: "shb",  name: "SHB",         short: "SHB",  color: "#f26522", logo: "https://cdn.vietqr.io/bank-app-icon/shb-android.webp", extra: true },
-      { id: "cake", name: "CAKE",        short: "CAKE", color: "#ec4899", logo: "https://cdn.vietqr.io/bank-app-icon/cake-android.webp", extra: true }
+      { id: "shb",  name: "SHB",         short: "SHB",  color: "#f26522", logo: "https://cdn.vietqr.io/bank-app-icon/shb-android.webp", extra: true }
     ];
 
     // =====================================================================
     //  PHẦN LOGIC (KHÔNG CẦN SỬA)
     // =====================================================================
-    let selectedAmount = 0;
-
-    function buildQrUrl(amount) {
-      if (CONFIG.customQrImage) return CONFIG.customQrImage;
-      const base = `https://img.vietqr.io/image/${encodeURIComponent(CONFIG.bankId)}-${encodeURIComponent(CONFIG.accountNumber)}-compact2.png`;
-      const params = new URLSearchParams();
-      if (amount > 0) params.set("amount", String(amount));
-      if (CONFIG.transferNote) params.set("addInfo", CONFIG.transferNote);
-      if (CONFIG.accountName) params.set("accountName", CONFIG.accountName);
-      return `${base}?${params.toString()}`;
-    }
-
-    function buildDeeplink(appId, amount) {
+    function buildDeeplink(appId) {
+      if (appId === "momo") {
+        return "momo://";
+      }
       const params = new URLSearchParams();
       params.set("app", appId);
       params.set("ba", `${CONFIG.accountNumber}@${CONFIG.bankId.toLowerCase()}`);
-      if (amount > 0) params.set("am", String(amount));
       if (CONFIG.transferNote) params.set("tn", CONFIG.transferNote);
       return `https://dl.vietqr.io/pay?${params.toString()}`;
     }
@@ -623,13 +606,13 @@
       toast.textContent = msg;
       toast.classList.add("show");
       clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+      window.__toastTimer = setTimeout(() => toast.classList.remove("show"), 2600);
     }
 
     async function copyText(text, successMsg) {
       try {
         await navigator.clipboard.writeText(text);
-        showToast(successMsg);
+        if (successMsg) showToast(successMsg);
       } catch {
         const ta = document.createElement("textarea");
         ta.value = text;
@@ -639,25 +622,8 @@
         ta.select();
         document.execCommand("copy");
         document.body.removeChild(ta);
-        showToast(successMsg);
+        if (successMsg) showToast(successMsg);
       }
-    }
-
-    function renderAmountChips() {
-      const wrap = document.getElementById("amountChips");
-      wrap.innerHTML = "";
-      CONFIG.suggestedAmounts.forEach((item) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "amount-btn" + (item.value === selectedAmount ? " active" : "");
-        btn.textContent = item.label;
-        btn.addEventListener("click", () => {
-          selectedAmount = item.value;
-          renderAmountChips();
-          updatePaymentTargets();
-        });
-        wrap.appendChild(btn);
-      });
     }
 
     function renderBankApps() {
@@ -666,25 +632,72 @@
       BANK_APPS.forEach((bank) => {
         const a = document.createElement("a");
         a.className = "bank-app" + (bank.extra ? " extra" : "");
-        a.href = buildDeeplink(bank.id, selectedAmount);
+        const targetUrl = buildDeeplink(bank.id);
+        a.href = targetUrl;
         a.dataset.appId = bank.id;
+
+        const iconHtml = bank.logo
+          ? `<img src="${bank.logo}" alt="${bank.name}" loading="lazy" onerror="this.remove(); this.parentElement.textContent='${bank.short}'" />`
+          : bank.short;
+
         a.innerHTML = `
-          <span class="bank-dot" style="background:${bank.color}">
-            <img src="${bank.logo}" alt="${bank.name}" loading="lazy" onerror="this.remove(); this.parentElement.textContent='${bank.short}'" />
-          </span>
+          <span class="bank-dot" style="background:${bank.color}">${iconHtml}</span>
           <span>${bank.name}</span>
         `;
+
+        // Bấm chọn ngân hàng -> tự động copy sẵn STK trước khi mở app
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          copyText(CONFIG.accountNumber, `Đã copy STK ${CONFIG.accountNumber} — đang mở ${bank.name}...`);
+          setTimeout(() => {
+            window.location.href = targetUrl;
+          }, 260);
+        });
+
         grid.appendChild(a);
       });
     }
 
-    function updatePaymentTargets() {
-      const qrImg = document.getElementById("qrImage");
-      qrImg.src = buildQrUrl(selectedAmount);
+    function triggerBlobDownload(blob, filename) {
+      const blobUrl = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = blobUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
+    }
 
-      document.querySelectorAll(".bank-app").forEach((a) => {
-        a.href = buildDeeplink(a.dataset.appId, selectedAmount);
-      });
+    async function saveQrImage() {
+      const filename = CONFIG.qrDownloadName || "QR-Donate.jpg";
+      const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
+
+      try {
+        const res = await fetch(CONFIG.qrImage);
+        if (!res.ok) throw new Error("Fetch failed");
+        const blob = await res.blob();
+
+        // Trên iPhone: ưu tiên mở bảng Chia sẻ (có nút "Lưu hình ảnh" thẳng vào Ảnh)
+        if (isIOS && navigator.canShare) {
+          const file = new File([blob], filename, { type: blob.type || "image/jpeg" });
+          if (navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              files: [file],
+              title: `QR Donate ${CONFIG.name}`
+            });
+            showToast("Đã mở bảng lưu ảnh QR!");
+            return;
+          }
+        }
+
+        // Trên Android & máy tính: tải thẳng file ảnh về máy (không mở tab mới)
+        triggerBlobDownload(blob, filename);
+        showToast("Đã lưu ảnh QR về máy!");
+      } catch (err) {
+        if (err && err.name === "AbortError") return;
+        showToast("Hãy nhấn giữ trực tiếp vào ảnh QR để lưu về máy nhé!");
+      }
     }
 
     function init() {
@@ -715,50 +728,22 @@
       document.getElementById("zaloTitle").textContent = CONFIG.zaloGroupName;
       document.getElementById("zaloSub").textContent = CONFIG.zaloGroupSub;
 
-      // Ngân hàng
+      // Thông tin nhận tiền & ảnh QR
       document.getElementById("bankName").textContent = CONFIG.bankFullName;
       document.getElementById("accountNo").textContent = CONFIG.accountNumber;
       document.getElementById("accountName").textContent = CONFIG.accountName;
       document.getElementById("transferNote").textContent = CONFIG.transferNote;
+      document.getElementById("qrImage").src = CONFIG.qrImage;
 
-      renderAmountChips();
       renderBankApps();
-
-      const qrImg = document.getElementById("qrImage");
-      qrImg.onerror = () => {
-        if (CONFIG.fallbackQrImage && !qrImg.dataset.fallbackApplied) {
-          qrImg.dataset.fallbackApplied = "1";
-          qrImg.src = CONFIG.fallbackQrImage;
-        }
-      };
-
-      updatePaymentTargets();
 
       // Copy STK
       document.getElementById("copyStkBtn").addEventListener("click", () => {
         copyText(CONFIG.accountNumber, `Đã copy STK: ${CONFIG.accountNumber}`);
       });
 
-      // Tải ảnh QR
-      document.getElementById("downloadQrBtn").addEventListener("click", async () => {
-        const url = buildQrUrl(selectedAmount);
-        try {
-          const res = await fetch(url);
-          const blob = await res.blob();
-          const blobUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = blobUrl;
-          a.download = `QR-${CONFIG.bankId}-${CONFIG.accountNumber}.png`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
-          showToast("Đã tải mã QR về máy!");
-        } catch {
-          window.open(url, "_blank", "noopener");
-          showToast("Giữ vào ảnh QR để lưu về máy nhé!");
-        }
-      });
+      // Lưu ảnh QR (đã tối ưu cho Android & iPhone)
+      document.getElementById("downloadQrBtn").addEventListener("click", saveQrImage);
 
       // Xem thêm ngân hàng
       const moreBtn = document.getElementById("moreBanksBtn");
