@@ -224,6 +224,45 @@
       color: var(--accent);
     }
 
+    /* Account Switcher Tabs */
+    .account-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg);
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      padding: 10px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background: #ffffff;
+      color: var(--text);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+    }
+    .tab-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
     /* QR Box */
     .qr-box {
       background: #ffffff;
@@ -487,13 +526,16 @@
     <section class="card">
       <div class="card-head">
         <h2 class="card-title">☕ Ủng hộ / Donate</h2>
-        <span class="badge">MoMo · VietQR 24/7</span>
+        <span id="accountBadge" class="badge">VietQR 24/7</span>
       </div>
+
+      <!-- Chọn tài khoản nhận: MoMo hoặc MB Bank -->
+      <div class="account-tabs" id="accountTabs" role="tablist"></div>
 
       <!-- Mã QR -->
       <div class="qr-box">
         <div class="qr-img-wrap">
-          <img id="qrImage" alt="Mã QR MoMo chuyển khoản" loading="eager" />
+          <img id="qrImage" alt="Mã QR chuyển khoản" loading="eager" />
         </div>
         <div class="qr-caption">
           Quét bằng <strong>MoMo</strong> hoặc <strong>app ngân hàng bất kỳ</strong><br />
@@ -504,11 +546,11 @@
       <!-- Chi tiết tài khoản -->
       <div class="bank-details">
         <div class="detail-row">
-          <span class="detail-label">Ngân hàng / Ví</span>
+          <span id="bankLabel" class="detail-label">Ngân hàng / Ví</span>
           <span id="bankName" class="detail-val"></span>
         </div>
         <div class="detail-row">
-          <span class="detail-label">Số tài khoản (SĐT)</span>
+          <span id="accountNoLabel" class="detail-label">Số tài khoản</span>
           <span id="accountNo" class="detail-val mono"></span>
         </div>
         <div class="detail-row">
@@ -558,16 +600,39 @@
       zaloGroupSub: "Bấm vào đây để vào nhóm ngay",
       zaloGroupUrl: "https://zalo.me/g/hrcfrvne78l6wxbplg2u",
 
-      // 3. Thông tin nhận Donate (MoMo VietQR - nhận từ cả MoMo và mọi ngân hàng)
-      bankId: "MOMO",
-      bankFullName: "MoMo (Nhận từ mọi ngân hàng)",
-      accountNumber: "0377512378",
-      accountName: "NGUYEN DUC HIEU",
-      transferNote: "Donate ung ho Hieu Toc Do",
-
-      // Ảnh QR MoMo trực tiếp (cùng domain nên tải về điện thoại không bị lỗi CORS)
-      qrImage: "./momo.jpg",
-      qrDownloadName: "QR-MoMo-HieuTocDo.jpg"
+      // 3. Danh sách tài khoản nhận Donate (chuyển qua lại bằng 2 tab)
+      accounts: [
+        {
+          key: "momo",
+          tabLabel: "MoMo",
+          color: "#ae2070",
+          badge: "MoMo · VietQR",
+          bankId: "MOMO",
+          bankLabel: "Ví / Ngân hàng",
+          bankFullName: "MoMo (Nhận từ mọi ngân hàng)",
+          accountNoLabel: "Số tài khoản (SĐT)",
+          accountNumber: "0377512378",
+          accountName: "NGUYEN DUC HIEU",
+          transferNote: "Donate ung ho Hieu Toc Do",
+          qrImage: "./momo.jpg",
+          qrDownloadName: "QR-MoMo-HieuTocDo.jpg"
+        },
+        {
+          key: "mb",
+          tabLabel: "MB Bank",
+          color: "#141ed2",
+          badge: "MB Bank · VietQR",
+          bankId: "MB",
+          bankLabel: "Ngân hàng",
+          bankFullName: "MB Bank (Quân Đội)",
+          accountNoLabel: "Số tài khoản",
+          accountNumber: "2040092665035",
+          accountName: "NGUYEN DUC HIEU",
+          transferNote: "Donate ung ho Hieu Toc Do",
+          qrImage: "./qr-mb.jpg",
+          qrDownloadName: "QR-MBBank-HieuTocDo.jpg"
+        }
+      ]
     };
 
     // Danh sách app ngân hàng hỗ trợ mở nhanh (tự copy sẵn STK trước khi mở)
@@ -590,14 +655,20 @@
     // =====================================================================
     //  PHẦN LOGIC (KHÔNG CẦN SỬA)
     // =====================================================================
-    function buildDeeplink(appId) {
+    let activeAccountIndex = 0;
+
+    function getActiveAccount() {
+      return CONFIG.accounts[activeAccountIndex];
+    }
+
+    function buildDeeplink(appId, acc) {
       if (appId === "momo") {
         return "momo://";
       }
       const params = new URLSearchParams();
       params.set("app", appId);
-      params.set("ba", `${CONFIG.accountNumber}@${CONFIG.bankId.toLowerCase()}`);
-      if (CONFIG.transferNote) params.set("tn", CONFIG.transferNote);
+      params.set("ba", `${acc.accountNumber}@${acc.bankId.toLowerCase()}`);
+      if (acc.transferNote) params.set("tn", acc.transferNote);
       return `https://dl.vietqr.io/pay?${params.toString()}`;
     }
 
@@ -626,14 +697,50 @@
       }
     }
 
+    function renderAccountTabs() {
+      const wrap = document.getElementById("accountTabs");
+      wrap.innerHTML = "";
+      CONFIG.accounts.forEach((acc, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.role = "tab";
+        btn.className = "tab-btn" + (idx === activeAccountIndex ? " active" : "");
+        btn.setAttribute("aria-selected", idx === activeAccountIndex ? "true" : "false");
+        btn.innerHTML = `<span class="tab-dot" style="background:${acc.color}"></span><span>${acc.tabLabel}</span>`;
+        btn.addEventListener("click", () => {
+          activeAccountIndex = idx;
+          renderAccountTabs();
+          renderActiveAccount();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderActiveAccount() {
+      const acc = getActiveAccount();
+      document.getElementById("accountBadge").textContent = acc.badge;
+      document.getElementById("bankLabel").textContent = acc.bankLabel;
+      document.getElementById("bankName").textContent = acc.bankFullName;
+      document.getElementById("accountNoLabel").textContent = acc.accountNoLabel;
+      document.getElementById("accountNo").textContent = acc.accountNumber;
+      document.getElementById("accountName").textContent = acc.accountName;
+      document.getElementById("transferNote").textContent = acc.transferNote;
+      document.getElementById("qrImage").src = acc.qrImage;
+      document.getElementById("qrImage").alt = `Mã QR ${acc.tabLabel} chuyển khoản`;
+
+      // Cập nhật deeplink của các nút app ngân hàng theo tài khoản đang chọn
+      document.querySelectorAll(".bank-app").forEach((a) => {
+        a.href = buildDeeplink(a.dataset.appId, acc);
+      });
+    }
+
     function renderBankApps() {
       const grid = document.getElementById("bankGrid");
       grid.innerHTML = "";
       BANK_APPS.forEach((bank) => {
         const a = document.createElement("a");
         a.className = "bank-app" + (bank.extra ? " extra" : "");
-        const targetUrl = buildDeeplink(bank.id);
-        a.href = targetUrl;
+        a.href = buildDeeplink(bank.id, getActiveAccount());
         a.dataset.appId = bank.id;
 
         const iconHtml = bank.logo
@@ -645,10 +752,12 @@
           <span>${bank.name}</span>
         `;
 
-        // Bấm chọn ngân hàng -> tự động copy sẵn STK trước khi mở app
+        // Bấm chọn ngân hàng -> tự động copy sẵn STK của tab đang chọn trước khi mở app
         a.addEventListener("click", (e) => {
           e.preventDefault();
-          copyText(CONFIG.accountNumber, `Đã copy STK ${CONFIG.accountNumber} — đang mở ${bank.name}...`);
+          const acc = getActiveAccount();
+          const targetUrl = buildDeeplink(bank.id, acc);
+          copyText(acc.accountNumber, `Đã copy STK ${acc.tabLabel} (${acc.accountNumber}) — đang mở ${bank.name}...`);
           setTimeout(() => {
             window.location.href = targetUrl;
           }, 260);
@@ -670,11 +779,12 @@
     }
 
     async function saveQrImage() {
-      const filename = CONFIG.qrDownloadName || "QR-Donate.jpg";
+      const acc = getActiveAccount();
+      const filename = acc.qrDownloadName || "QR-Donate.jpg";
       const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 
       try {
-        const res = await fetch(CONFIG.qrImage);
+        const res = await fetch(acc.qrImage);
         if (!res.ok) throw new Error("Fetch failed");
         const blob = await res.blob();
 
@@ -684,7 +794,7 @@
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
-              title: `QR Donate ${CONFIG.name}`
+              title: `QR ${acc.tabLabel} ${CONFIG.name}`
             });
             showToast("Đã mở bảng lưu ảnh QR!");
             return;
@@ -693,7 +803,7 @@
 
         // Trên Android & máy tính: tải thẳng file ảnh về máy (không mở tab mới)
         triggerBlobDownload(blob, filename);
-        showToast("Đã lưu ảnh QR về máy!");
+        showToast(`Đã lưu ảnh QR ${acc.tabLabel} về máy!`);
       } catch (err) {
         if (err && err.name === "AbortError") return;
         showToast("Hãy nhấn giữ trực tiếp vào ảnh QR để lưu về máy nhé!");
@@ -728,21 +838,17 @@
       document.getElementById("zaloTitle").textContent = CONFIG.zaloGroupName;
       document.getElementById("zaloSub").textContent = CONFIG.zaloGroupSub;
 
-      // Thông tin nhận tiền & ảnh QR
-      document.getElementById("bankName").textContent = CONFIG.bankFullName;
-      document.getElementById("accountNo").textContent = CONFIG.accountNumber;
-      document.getElementById("accountName").textContent = CONFIG.accountName;
-      document.getElementById("transferNote").textContent = CONFIG.transferNote;
-      document.getElementById("qrImage").src = CONFIG.qrImage;
-
+      renderAccountTabs();
       renderBankApps();
+      renderActiveAccount();
 
-      // Copy STK
+      // Copy STK theo tab đang chọn
       document.getElementById("copyStkBtn").addEventListener("click", () => {
-        copyText(CONFIG.accountNumber, `Đã copy STK: ${CONFIG.accountNumber}`);
+        const acc = getActiveAccount();
+        copyText(acc.accountNumber, `Đã copy STK ${acc.tabLabel}: ${acc.accountNumber}`);
       });
 
-      // Lưu ảnh QR (đã tối ưu cho Android & iPhone)
+      // Lưu ảnh QR theo tab đang chọn
       document.getElementById("downloadQrBtn").addEventListener("click", saveQrImage);
 
       // Xem thêm ngân hàng
