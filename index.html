@@ -471,8 +471,9 @@
       padding-top: 4px;
     }
 
-    /* TikTok in-app browser mode */
-    body.is-tiktok .bank-deeplink-section {
+    /* TikTok in-app browser mode & tab visibility */
+    body.is-tiktok .bank-deeplink-section,
+    .bank-deeplink-section.hidden {
       display: none;
     }
 
@@ -830,6 +831,12 @@
       document.getElementById("transferNote").textContent = acc.transferNote;
       document.getElementById("qrImage").src = acc.qrImage;
       document.getElementById("qrImage").alt = `Mã QR ${acc.tabLabel} chuyển khoản`;
+
+      // Chỉ hiện lưới deeplink VietQR ở tab MB Bank (mã @mb chuẩn Napas), ẩn ở tab MoMo
+      const deeplinkSection = document.querySelector(".bank-deeplink-section");
+      if (deeplinkSection) {
+        deeplinkSection.classList.toggle("hidden", acc.key !== "mb");
+      }
 
       // Cập nhật deeplink của các nút app ngân hàng theo tài khoản đang chọn
       document.querySelectorAll(".bank-app").forEach((a) => {
