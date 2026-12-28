@@ -471,6 +471,86 @@
       padding-top: 4px;
     }
 
+    /* TikTok in-app browser mode */
+    body.is-tiktok .bank-deeplink-section {
+      display: none;
+    }
+
+    /* Zalo QR Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 200;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #ffffff;
+      border-radius: 22px;
+      padding: 18px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      text-align: center;
+      position: relative;
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+    .modal-close {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: none;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .modal-title {
+      margin: 4px 28px 6px;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .modal-sub {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+    .modal-qr {
+      width: 100%;
+      max-width: 270px;
+      border-radius: 16px;
+      display: block;
+      margin: 0 auto 14px;
+      box-shadow: 0 6px 18px rgba(0, 104, 255, 0.14);
+    }
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .modal-open-link {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--zalo);
+      text-decoration: none;
+      padding: 6px;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -500,7 +580,7 @@
   <main class="container">
     <!-- Banner tự hiện khi mở trong app TikTok -->
     <div id="inappBanner" class="inapp-banner">
-      💡 Nếu bấm mở app ngân hàng trong TikTok không được, bạn bấm <strong>⋯</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt</strong>, hoặc dùng nút <strong>Copy STK / Lưu mã QR</strong> bên dưới nhé!
+      💡 Mẹo: Để bấm mở thẳng Zalo / app ngân hàng, chạm dấu <strong>⋯</strong> ở góc trên → chọn <strong>Mở bằng trình duyệt</strong> nhé!
     </div>
 
     <!-- Thông tin cá nhân -->
@@ -569,18 +649,39 @@
         <button id="downloadQrBtn" class="btn btn-secondary" type="button">⬇️ Lưu ảnh QR</button>
       </div>
 
-      <!-- Mở thẳng app ngân hàng -->
-      <div class="divider">Mở nhanh app ngân hàng</div>
-      <div id="bankGrid" class="bank-grid"></div>
-      <button id="moreBanksBtn" class="more-toggle" type="button">Xem thêm ngân hàng ▾</button>
+      <!-- Mở thẳng app ngân hàng (tự ẩn khi mở trong TikTok để tránh bị chặn) -->
+      <div class="bank-deeplink-section">
+        <div class="divider">Mở nhanh app ngân hàng</div>
+        <div id="bankGrid" class="bank-grid"></div>
+        <button id="moreBanksBtn" class="more-toggle" type="button">Xem thêm ngân hàng ▾</button>
 
-      <p class="tip">
-        Bấm chọn ngân hàng sẽ <strong>tự động copy sẵn STK</strong> để bạn dán nhanh khi mở app.
-      </p>
+        <p class="tip">
+          Bấm chọn ngân hàng sẽ <strong>tự động copy sẵn STK</strong> để bạn dán nhanh khi mở app.
+        </p>
+      </div>
     </section>
 
     <footer id="footerText"></footer>
   </main>
+
+  <!-- Modal hiện QR nhóm Zalo khi mở trong TikTok -->
+  <div id="zaloModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="zaloModalTitle">
+    <div class="modal-card">
+      <button id="zaloModalClose" class="modal-close" type="button" aria-label="Đóng">✕</button>
+      <h3 id="zaloModalTitle" class="modal-title"></h3>
+      <p class="modal-sub">
+        TikTok không cho mở thẳng app Zalo. Bạn lưu mã QR này rồi quét trong Zalo, hoặc copy link dán vào trình duyệt nhé!
+      </p>
+      <img id="zaloQrImg" class="modal-qr" alt="Mã QR nhóm Zalo" />
+      <div class="modal-actions">
+        <button id="saveZaloQrBtn" class="btn btn-primary" type="button">⬇️ Lưu ảnh QR</button>
+        <button id="copyZaloLinkBtn" class="btn btn-secondary" type="button">📋 Copy link</button>
+      </div>
+      <a id="zaloDirectLink" class="modal-open-link" href="#" target="_blank" rel="noopener noreferrer">
+        Thử mở trực tiếp bằng Zalo →
+      </a>
+    </div>
+  </div>
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
@@ -596,9 +697,11 @@
       footer: "Cảm ơn tấm lòng của bạn rất nhiều! 🙏",
 
       // 2. Nhóm Zalo
-      zaloGroupName: "Tham gia nhóm Zalo giao lưu",
-      zaloGroupSub: "Bấm vào đây để vào nhóm ngay",
+      zaloGroupName: "Thông Báo Slot Liên Quân Hiếu Flash",
+      zaloGroupSub: "Bấm vào đây để tham gia nhóm Zalo",
       zaloGroupUrl: "https://zalo.me/g/hrcfrvne78l6wxbplg2u",
+      zaloQrImage: "./join%20zalo.jpg",
+      zaloQrDownloadName: "QR-Nhom-Zalo-HieuFlash.jpg",
 
       // 3. Danh sách tài khoản nhận Donate (chuyển qua lại bằng 2 tab)
       accounts: [
@@ -778,13 +881,11 @@
       setTimeout(() => URL.revokeObjectURL(blobUrl), 2000);
     }
 
-    async function saveQrImage() {
-      const acc = getActiveAccount();
-      const filename = acc.qrDownloadName || "QR-Donate.jpg";
+    async function saveImageFile(imageUrl, filename, titleText, labelText) {
       const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || "");
 
       try {
-        const res = await fetch(acc.qrImage);
+        const res = await fetch(imageUrl);
         if (!res.ok) throw new Error("Fetch failed");
         const blob = await res.blob();
 
@@ -794,7 +895,7 @@
           if (navigator.canShare({ files: [file] })) {
             await navigator.share({
               files: [file],
-              title: `QR ${acc.tabLabel} ${CONFIG.name}`
+              title: titleText
             });
             showToast("Đã mở bảng lưu ảnh QR!");
             return;
@@ -803,17 +904,29 @@
 
         // Trên Android & máy tính: tải thẳng file ảnh về máy (không mở tab mới)
         triggerBlobDownload(blob, filename);
-        showToast(`Đã lưu ảnh QR ${acc.tabLabel} về máy!`);
+        showToast(`Đã lưu ảnh ${labelText} về máy!`);
       } catch (err) {
         if (err && err.name === "AbortError") return;
         showToast("Hãy nhấn giữ trực tiếp vào ảnh QR để lưu về máy nhé!");
       }
     }
 
+    function saveQrImage() {
+      const acc = getActiveAccount();
+      return saveImageFile(
+        acc.qrImage,
+        acc.qrDownloadName || "QR-Donate.jpg",
+        `QR ${acc.tabLabel} ${CONFIG.name}`,
+        `QR ${acc.tabLabel}`
+      );
+    }
+
     function init() {
       // Nhận diện trình duyệt trong app TikTok
       const ua = navigator.userAgent || "";
-      if (/TikTok|musical_ly|BytedanceWebview/i.test(ua)) {
+      const isTikTok = /TikTok|musical_ly|BytedanceWebview/i.test(ua);
+      if (isTikTok) {
+        document.body.classList.add("is-tiktok");
         document.getElementById("inappBanner").classList.add("show");
       }
 
@@ -833,10 +946,43 @@
         avatarBox.textContent = (CONFIG.name || "D").trim().charAt(0).toUpperCase();
       }
 
-      // Zalo
-      document.getElementById("zaloLink").href = CONFIG.zaloGroupUrl;
+      // Zalo & Modal QR Zalo
+      const zaloLink = document.getElementById("zaloLink");
+      const zaloModal = document.getElementById("zaloModal");
+      zaloLink.href = CONFIG.zaloGroupUrl;
       document.getElementById("zaloTitle").textContent = CONFIG.zaloGroupName;
-      document.getElementById("zaloSub").textContent = CONFIG.zaloGroupSub;
+      document.getElementById("zaloSub").textContent = isTikTok
+        ? "Bấm để lấy mã QR & link nhóm Zalo"
+        : CONFIG.zaloGroupSub;
+
+      document.getElementById("zaloModalTitle").textContent = CONFIG.zaloGroupName;
+      document.getElementById("zaloQrImg").src = CONFIG.zaloQrImage;
+      document.getElementById("zaloDirectLink").href = CONFIG.zaloGroupUrl;
+
+      if (isTikTok) {
+        zaloLink.addEventListener("click", (e) => {
+          e.preventDefault();
+          zaloModal.classList.add("open");
+        });
+      }
+
+      document.getElementById("zaloModalClose").addEventListener("click", () => {
+        zaloModal.classList.remove("open");
+      });
+      zaloModal.addEventListener("click", (e) => {
+        if (e.target === zaloModal) zaloModal.classList.remove("open");
+      });
+      document.getElementById("saveZaloQrBtn").addEventListener("click", () => {
+        saveImageFile(
+          CONFIG.zaloQrImage,
+          CONFIG.zaloQrDownloadName,
+          `QR Nhóm Zalo ${CONFIG.name}`,
+          "QR nhóm Zalo"
+        );
+      });
+      document.getElementById("copyZaloLinkBtn").addEventListener("click", () => {
+        copyText(CONFIG.zaloGroupUrl, "Đã copy link nhóm Zalo!");
+      });
 
       renderAccountTabs();
       renderBankApps();
