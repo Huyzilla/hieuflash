@@ -174,6 +174,35 @@
       flex-shrink: 0;
     }
 
+    /* LiveQR Donate Voice CTA Card */
+    .liveqr-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      text-decoration: none;
+      color: #ffffff;
+      background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+      border: none;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      box-shadow: 0 12px 24px -8px rgba(124, 58, 237, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .liveqr-card:active {
+      transform: scale(0.985);
+    }
+    .liveqr-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 22px;
+    }
+
     /* Section Header */
     .card-head {
       display: flex;
@@ -603,6 +632,16 @@
       <span class="zalo-arrow">→</span>
     </a>
 
+    <!-- Nút Donate đọc giọng chị Google qua LiveQR -->
+    <a id="liveqrLink" class="liveqr-card" href="#" target="_blank" rel="noopener noreferrer">
+      <div class="liveqr-icon">🎤</div>
+      <div class="zalo-info">
+        <span id="liveqrTitle" class="zalo-title"></span>
+        <span id="liveqrSub" class="zalo-sub"></span>
+      </div>
+      <span class="zalo-arrow">→</span>
+    </a>
+
     <!-- Khu vực Donate / Chuyển khoản -->
     <section class="card">
       <div class="card-head">
@@ -703,6 +742,11 @@
       zaloGroupUrl: "https://zalo.me/g/hrcfrvne78l6wxbplg2u",
       zaloQrImage: "./join%20zalo.jpg",
       zaloQrDownloadName: "QR-Nhom-Zalo-HieuFlash.jpg",
+
+      // 2b. Donate đọc giọng chị Google (LiveQR)
+      liveqrTitle: "Donate đọc giọng chị Google",
+      liveqrSub: "Hiện thông báo & đọc lời nhắn trên Livestream",
+      liveqrUrl: "https://liveqr.me/@nguyenduchieua4k51nl",
 
       // 3. Danh sách tài khoản nhận Donate (chuyển qua lại bằng 2 tab)
       accounts: [
@@ -961,6 +1005,16 @@
       document.getElementById("zaloSub").textContent = isTikTok
         ? "Bấm để lấy mã QR & link nhóm Zalo"
         : CONFIG.zaloGroupSub;
+
+      // LiveQR Donate giọng chị Google
+      const liveqrLink = document.getElementById("liveqrLink");
+      if (CONFIG.liveqrUrl) {
+        liveqrLink.href = CONFIG.liveqrUrl;
+        document.getElementById("liveqrTitle").textContent = CONFIG.liveqrTitle;
+        document.getElementById("liveqrSub").textContent = CONFIG.liveqrSub;
+      } else {
+        liveqrLink.style.display = "none";
+      }
 
       document.getElementById("zaloModalTitle").textContent = CONFIG.zaloGroupName;
       document.getElementById("zaloQrImg").src = CONFIG.zaloQrImage;
